@@ -8,6 +8,10 @@ import {
   saveExamples,
   saveSettings,
 } from "./shared.js";
+import { analyticsRowsFromCsv, loadReplyLog, replyLogCsv } from "./reply-log.js";
+import { scoreTableRows } from "./scoring.js";
+import { fastestAuthors } from "./authors.js";
+import { MIN_BUCKET, RELIABLE_AT, buildInsights } from "./insights.js";
 
 const $ = (id) => document.getElementById(id);
 let settings;
@@ -321,8 +325,359 @@ async function deleteExample(id) {
   }
 }
 
+/* ---------- reply log ---------- */
+
+function setLogStatus(message, isError = false) {
+  const status = $("replyLogStatus");
+  status.textContent = message;
+  status.style.color = isError ? "#d92d20" : "#16a34a";
+}
+
+function renderReplyLogSummary(log) {
+  const replies = log.filter((entry) => entry.kind === "reply").length;
+  const withStats = log.filter((entry) => entry.stats).length;
+  const oldest = log.at(-1)?.postedAt;
+  $("replyLogSummary").textContent = log.length
+    ? `${log.length} logged (${replies} replies) since ${new Date(oldest).toLocaleDateString()}. ` +
+      `${withStats} have X Analytics numbers.`
+    : "Nothing logged yet. Post a reply on X to start.";
+}
+
+// Opening a file picker closes the toolbar popup, so the import runs from
+// the settings page in a tab instead.
+function isPopup() {
+  try {
+    return chrome.extension.getViews({ type: "popup" }).includes(window);
+  } catch {
+    return false;
+  }
+}
+
+async function importAnalyticsFile(file) {
+  setLogStatus("Importing…");
+  try {
+    const rows = analyticsRowsFromCsv(await file.text());
+    const response = await chrome.runtime.sendMessage({ type: "IMPORT_ANALYTICS", rows });
+    if (!response?.ok) throw new Error(response?.error || "Import failed.");
+    const { matched, updated, unmatched } = response;
+    setLogStatus(
+      `${rows.length} posts in the file: ${matched} newly matched, ${updated} updated, ` +
+        `${unmatched} not in the log (posted before logging started, or from another device).`,
+    );
+  } catch (error) {
+    setLogStatus(error?.message || String(error), true);
+  }
+}
+
+async function exportReplyLog() {
+  const log = await loadReplyLog();
+  if (!log.length) {
+    setLogStatus("The log is empty.", true);
+    return;
+  }
+  const blob = new Blob(["﻿" + replyLogCsv(log)], { type: "text/csv" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `reply-log-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+}
+
+async function clearReplyLog() {
+  if (!confirm("Delete every logged reply and its imported numbers? This can't be undone.")) return;
+  const response = await chrome.runtime.sendMessage({ type: "CLEAR_REPLY_LOG" });
+  setLogStatus(response?.ok ? "Log cleared." : response?.error || "Could not clear the log.", !response?.ok);
+}
+
+function initReplyLog() {
+  loadReplyLog().then(renderReplyLogSummary);
+  if (location.hash === "#reply-log") $("replyLogSection").open = true;
+
+  $("importAnalytics").addEventListener("click", () => {
+    if (isPopup()) {
+      chrome.tabs.create({ url: chrome.runtime.getURL("options.html#reply-log") });
+      window.close();
+      return;
+    }
+    $("analyticsFile").click();
+  });
+  $("analyticsFile").addEventListener("change", (event) => {
+    const [file] = event.target.files;
+    event.target.value = "";
+    if (file) importAnalyticsFile(file);
+  });
+  $("exportReplyLog").addEventListener("click", exportReplyLog);
+  $("clearReplyLog").addEventListener("click", clearReplyLog);
+
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === "local" && changes.replyLog) {
+      renderReplyLogSummary(Array.isArray(changes.replyLog.newValue) ? changes.replyLog.newValue : []);
+    }
+  });
+}
+
+/* ---------- score table ---------- */
+
+function renderScoreTable() {
+  const body = $("scoreTableBody");
+  body.replaceChildren(
+    ...scoreTableRows().map(({ signal, span, condition, points }) => {
+      const row = document.createElement("tr");
+      if (span) {
+        const cell = document.createElement("td");
+        cell.rowSpan = span;
+        cell.textContent = signal;
+        row.appendChild(cell);
+      }
+      const conditionCell = document.createElement("td");
+      conditionCell.textContent = condition;
+      const pointsCell = document.createElement("td");
+      pointsCell.className = "num";
+      pointsCell.textContent = String(points);
+      row.append(conditionCell, pointsCell);
+      return row;
+    }),
+  );
+}
+
+/* ---------- watchlist ---------- */
+
+const profileUrl = (handle) => `https://x.com/${String(handle).replace(/^@/, "")}`;
+const formatNumber = (value) => Math.round(value).toLocaleString();
+const formatRate = (rate) => (rate >= 10 ? String(Math.round(rate)) : rate.toFixed(1));
+
+function setWatchStatus(message, isError = false) {
+  const status = $("watchStatus");
+  status.textContent = message;
+  status.style.color = isError ? "#d92d20" : "#16a34a";
+}
+
+// One person row: linked handle, optional name, a stat, and a button.
+function personRow({ handle, name, stat, action, onAction }) {
+  const item = document.createElement("li");
+  const who = document.createElement("div");
+  who.className = "who";
+  const link = document.createElement("a");
+  link.href = profileUrl(handle);
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.textContent = handle;
+  who.appendChild(link);
+  if (name) {
+    const nameSpan = document.createElement("span");
+    nameSpan.textContent = name;
+    who.appendChild(nameSpan);
+  }
+  item.appendChild(who);
+  if (stat) {
+    const statSpan = document.createElement("span");
+    statSpan.className = "stat";
+    statSpan.textContent = stat;
+    item.appendChild(statSpan);
+  }
+  if (action) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "secondary";
+    button.textContent = action;
+    button.addEventListener("click", onAction);
+    item.appendChild(button);
+  }
+  return item;
+}
+
+function emptyRow(text) {
+  const item = document.createElement("li");
+  item.className = "empty";
+  item.textContent = text;
+  return item;
+}
+
+async function setWatch(handle, watched) {
+  const response = await chrome.runtime.sendMessage({ type: "SET_WATCH", handle, watched });
+  if (!response?.ok) throw new Error(response?.error || "Couldn't update the watchlist.");
+  return response.watchlist;
+}
+
+async function renderWatchlist() {
+  // Pending sightings live in the worker's memory for a few seconds.
+  await chrome.runtime.sendMessage({ type: "FLUSH_AUTHORS" }).catch(() => {});
+  const stored = await chrome.storage.local.get(["watchlist", "authors"]);
+  const watchlist = Array.isArray(stored.watchlist) ? stored.watchlist : [];
+  const authors = stored.authors && typeof stored.authors === "object" ? stored.authors : {};
+
+  $("watchList").replaceChildren(
+    ...(watchlist.length
+      ? watchlist.map((entry) =>
+          personRow({
+            handle: entry.handle,
+            action: "Remove",
+            onAction: () => toggleFromOptions(entry.handle, false),
+          }),
+        )
+      : [emptyRow("No accounts yet.")]),
+  );
+
+  const fast = fastestAuthors(authors, watchlist);
+  $("fastAuthors").replaceChildren(
+    ...(fast.length
+      ? fast.map((author) =>
+          personRow({
+            handle: author.handle,
+            name: author.name,
+            stat: `${formatRate(author.typicalRate)}/min`,
+            action: "Watch",
+            onAction: () => toggleFromOptions(author.handle, true),
+          }),
+        )
+      : [emptyRow("Scroll your X feed for a while; authors show up once 3 of their posts have been seen.")]),
+  );
+}
+
+async function toggleFromOptions(handle, watched) {
+  try {
+    await setWatch(handle, watched);
+    setWatchStatus(watched ? `Watching ${handle} ✓` : `Removed ${handle}.`);
+    await renderWatchlist();
+    renderInsights();
+  } catch (error) {
+    setWatchStatus(error?.message || String(error), true);
+  }
+}
+
+function initWatchlist() {
+  if (location.hash === "#watchlist") $("watchSection").open = true;
+  $("watchSection").addEventListener("toggle", () => {
+    if ($("watchSection").open) renderWatchlist();
+  });
+  const add = async () => {
+    const handle = $("watchHandle").value.trim();
+    if (!handle) return;
+    try {
+      await setWatch(handle, true);
+      $("watchHandle").value = "";
+      setWatchStatus("Added ✓");
+      await renderWatchlist();
+    } catch (error) {
+      setWatchStatus(error?.message || String(error), true);
+    }
+  };
+  $("watchAdd").addEventListener("click", add);
+  $("watchHandle").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") add();
+  });
+}
+
+/* ---------- insights ---------- */
+
+function insightTable(caption, rows, firstColumn) {
+  const table = document.createElement("table");
+  table.className = "insight-table";
+  const captionElement = document.createElement("caption");
+  captionElement.textContent = caption;
+  table.appendChild(captionElement);
+
+  const head = document.createElement("tr");
+  for (const label of [firstColumn, "Replies", "Median impr.", "Profile visits", "Follows"]) {
+    const th = document.createElement("th");
+    th.scope = "col";
+    th.textContent = label;
+    head.appendChild(th);
+  }
+  const thead = document.createElement("thead");
+  thead.appendChild(head);
+  const tbody = document.createElement("tbody");
+  for (const row of rows) {
+    const tr = document.createElement("tr");
+    if (row.best) tr.className = "best";
+    else if (row.count < MIN_BUCKET) tr.className = "few";
+    for (const value of [
+      row.best ? `★ ${row.label}` : row.label,
+      String(row.count),
+      formatNumber(row.medianImpressions),
+      formatNumber(row.profileVisits),
+      formatNumber(row.follows),
+    ]) {
+      const td = document.createElement("td");
+      td.textContent = value;
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+  table.append(thead, tbody);
+  return table;
+}
+
+async function renderInsights() {
+  const [log, stored] = await Promise.all([loadReplyLog(), chrome.storage.local.get("watchlist")]);
+  const insights = buildInsights(log);
+  const { overall } = insights;
+  const body = $("insightsBody");
+
+  if (!overall.count) {
+    $("insightsSummary").textContent =
+      "No replies with X Analytics numbers yet. Reply on X for a few days, then import the Content export under Reply log.";
+    body.replaceChildren();
+    return;
+  }
+
+  $("insightsSummary").textContent =
+    `${overall.count} replies with numbers: median ${formatNumber(overall.medianImpressions)} impressions, ` +
+    `${formatNumber(overall.profileVisits)} profile visits and ${formatNumber(overall.follows)} follows in total.` +
+    (overall.count < RELIABLE_AT
+      ? ` With fewer than ${RELIABLE_AT} replies, treat these as hints, not rules.`
+      : "");
+
+  const watched = new Set(
+    (Array.isArray(stored.watchlist) ? stored.watchlist : []).map((entry) => entry.handle.toLowerCase()),
+  );
+  const nodes = insights.dimensions.map((dimension) => insightTable(dimension.label, dimension.rows, "Bucket"));
+
+  if (insights.authors.length) {
+    const caption = document.createElement("h3");
+    caption.className = "subhead";
+    caption.textContent = "Authors your replies did best under";
+    const hint = document.createElement("p");
+    hint.className = "hint";
+    hint.textContent =
+      "Median impressions of your replies to them. Authors at 1.5× your usual median (2+ replies) get +10 on their posts.";
+    const list = document.createElement("ul");
+    list.className = "people";
+    list.replaceChildren(
+      ...insights.authors.map((author) => {
+        const isWatched = watched.has(author.handle.toLowerCase());
+        return personRow({
+          handle: author.handle,
+          name: author.name,
+          stat: `${author.count} · ${formatNumber(author.medianImpressions)}${author.lift ? ` (${author.lift.toFixed(1)}×)` : ""}`,
+          action: isWatched ? "Watching" : "Watch",
+          onAction: isWatched ? () => {} : () => toggleFromOptions(author.handle, true),
+        });
+      }),
+    );
+    nodes.push(caption, hint, list);
+  }
+  body.replaceChildren(...nodes);
+}
+
+function initInsights() {
+  if (location.hash === "#insights") $("insightsSection").open = true;
+  $("insightsSection").addEventListener("toggle", () => {
+    if ($("insightsSection").open) renderInsights();
+  });
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === "local" && changes.replyLog && $("insightsSection").open) renderInsights();
+  });
+}
+
 (async () => {
   try {
+    renderScoreTable();
+    initWatchlist();
+    initInsights();
+    if ($("watchSection").open) renderWatchlist();
+    if ($("insightsSection").open) renderInsights();
+    initReplyLog();
     settings = await loadSettings();
     examples = await loadExamples();
     renderExamples();

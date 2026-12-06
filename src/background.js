@@ -8,6 +8,10 @@ import {
   saveExamples,
   saveSettings,
 } from "./shared.js";
+import { attachAnalytics, loadReplyLog, saveReplyLog } from "./reply-log.js";
+import { addSightings, authorProfiles, setWatched } from "./authors.js";
+import { mergeTargets, panelTargets, patchTarget } from "./targets.js";
+import { authorReplyStats } from "./insights.js";
 
 // Per-platform prompt and length settings. Unknown platforms fall back to X.
 const PLATFORMS = {
@@ -644,6 +648,154 @@ async function addExample({ platform, post, sample, reply }) {
   return {};
 }
 
+/* ---------- reply log ---------- */
+
+// Every write to the reply log goes through this queue, so a reply posted
+// during an import (or two replies posted back to back) can't overwrite each
+// other's read-modify-write.
+let logQueue = Promise.resolve();
+
+function updateReplyLog(change) {
+  const run = logQueue.then(async () => {
+    const log = await loadReplyLog();
+    const result = await change(log);
+    await saveReplyLog(result.log ?? log);
+    replyStatsCache = null;
+    return result.response ?? {};
+  });
+  logQueue = run.catch(() => {});
+  return run;
+}
+
+const finiteOrNull = (value) => (Number.isFinite(value) ? value : null);
+
+function cleanTarget(target) {
+  if (!target || typeof target !== "object") return null;
+  return {
+    id: String(target.id || ""),
+    url: String(target.url || ""),
+    handle: truncate(target.handle, 60),
+    name: truncate(target.name, 100),
+    text: truncate(target.text, 500),
+    postedAt: String(target.postedAt || ""),
+    ageMinutes: finiteOrNull(target.ageMinutes),
+    likes: finiteOrNull(target.likes),
+    replies: finiteOrNull(target.replies),
+    reposts: finiteOrNull(target.reposts),
+    views: finiteOrNull(target.views),
+    hasImage: Boolean(target.hasImage),
+    score: finiteOrNull(target.score),
+    reasons: Array.isArray(target.reasons) ? target.reasons.map(String).slice(0, 10) : [],
+  };
+}
+
+// Record a reply (or post) the user just sent on X.
+async function logReply({ entry }) {
+  const text = truncate(entry?.text, 2_000).trim();
+  if (!text) throw new Error("Nothing to log.");
+  const draft = entry.draft?.text
+    ? { text: truncate(entry.draft.text, 2_000), tone: String(entry.draft.tone || "default") }
+    : null;
+  const record = {
+    id: crypto.randomUUID(),
+    platform: "x",
+    postedAt: Number(entry.postedAt) || Date.now(),
+    kind: entry.kind === "reply" ? "reply" : "post",
+    text,
+    target: cleanTarget(entry.target),
+    draft,
+    edited: Boolean(draft && entry.edited),
+    stats: null,
+  };
+  return updateReplyLog((log) => ({ log: [record, ...log] }));
+}
+
+async function importAnalytics({ rows }) {
+  if (!Array.isArray(rows)) throw new Error("No analytics rows to import.");
+  return updateReplyLog((log) => ({ response: attachAnalytics(log, rows) }));
+}
+
+/* ---------- author memory and watchlist ---------- */
+
+// Sightings arrive every few seconds while the user scrolls, so the authors
+// record is kept in memory and written at most every AUTHORS_SAVE_MS. A
+// worker that is shut down in between loses at most those few seconds.
+const AUTHORS_SAVE_MS = 5_000;
+let authorsCache = null;
+let authorsSaveTimer = null;
+let replyStatsCache = null; // reset whenever the reply log changes
+
+async function loadAuthors() {
+  if (!authorsCache) {
+    const stored = await chrome.storage.local.get("authors");
+    authorsCache = stored.authors && typeof stored.authors === "object" ? stored.authors : {};
+  }
+  return authorsCache;
+}
+
+function scheduleAuthorsSave() {
+  if (authorsSaveTimer) return;
+  authorsSaveTimer = setTimeout(() => {
+    authorsSaveTimer = null;
+    chrome.storage.local.set({ authors: authorsCache }).catch((error) => console.warn("[X Reply Assistant]", error));
+  }, AUTHORS_SAVE_MS);
+}
+
+async function loadWatchlist() {
+  const stored = await chrome.storage.local.get("watchlist");
+  return Array.isArray(stored.watchlist) ? stored.watchlist : [];
+}
+
+async function getReplyStats() {
+  if (!replyStatsCache) replyStatsCache = authorReplyStats(await loadReplyLog());
+  return replyStatsCache;
+}
+
+async function getAuthorProfiles() {
+  const [authors, watchlist, replyStats] = await Promise.all([loadAuthors(), loadWatchlist(), getReplyStats()]);
+  return { profiles: authorProfiles(authors, watchlist, replyStats), watchlist };
+}
+
+// Watchlist writes are serialized so two quick toggles can't drop one.
+let watchQueue = Promise.resolve();
+
+function setWatch({ handle, watched }) {
+  const run = watchQueue.then(async () => {
+    const watchlist = setWatched(await loadWatchlist(), handle, Boolean(watched));
+    await chrome.storage.local.set({ watchlist });
+    return { watchlist };
+  });
+  watchQueue = run.catch(() => {});
+  return run;
+}
+
+/* ---------- fresh targets queue ---------- */
+
+let targetsQueue = Promise.resolve();
+
+function updateTargets(change) {
+  const run = targetsQueue.then(async () => {
+    const stored = await chrome.storage.session.get("targets");
+    const current = Array.isArray(stored.targets) ? stored.targets : [];
+    const next = change(current);
+    await chrome.storage.session.set({ targets: next });
+    return { targets: panelTargets(next) };
+  });
+  targetsQueue = run.catch(() => {});
+  return run;
+}
+
+// One batched report from an X tab: post speeds for the author memory and
+// good targets for the queue. Answers with what the panel should show.
+async function reportTargets({ sightings, targets }) {
+  if (Array.isArray(sightings) && sightings.length) {
+    addSightings(await loadAuthors(), sightings.slice(0, 200));
+    scheduleAuthorsSave();
+  }
+  const incoming = Array.isArray(targets) ? targets.slice(0, 100) : [];
+  return updateTargets((list) => mergeTargets(list, incoming));
+}
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (sender.id && sender.id !== chrome.runtime.id) return false;
 
@@ -663,6 +815,36 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       break;
     case "REFRESH_STYLE":
       operation = refreshStyleNotes().then(() => ({}));
+      break;
+    case "LOG_REPLY":
+      operation = logReply(message);
+      break;
+    case "IMPORT_ANALYTICS":
+      operation = importAnalytics(message);
+      break;
+    case "CLEAR_REPLY_LOG":
+      operation = updateReplyLog(() => ({ log: [] }));
+      break;
+    case "TARGETS_REPORT":
+      operation = reportTargets(message);
+      break;
+    case "TARGET_UPDATE":
+      operation = updateTargets((list) => patchTarget(list, message.id, message.patch));
+      break;
+    case "GET_AUTHOR_PROFILES":
+      operation = getAuthorProfiles();
+      break;
+    case "SET_WATCH":
+      operation = setWatch(message);
+      break;
+    case "FLUSH_AUTHORS":
+      // The options page reads the stored record; write pending sightings first.
+      operation = loadAuthors().then(async (authors) => {
+        clearTimeout(authorsSaveTimer);
+        authorsSaveTimer = null;
+        await chrome.storage.local.set({ authors });
+        return {};
+      });
       break;
     default:
       return false;
