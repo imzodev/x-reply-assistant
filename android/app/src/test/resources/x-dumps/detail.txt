@@ -1,0 +1,143 @@
+package=com.twitter.android
+FrameLayout id=null [0,0,1080,2400]
+  LinearLayout id=null [0,0,1080,2400]
+    FrameLayout id=null [0,0,1080,2400]
+      LinearLayout id=action_bar_root [0,0,1080,2400]
+        FrameLayout id=content [0,0,1080,2400]
+          ComposeView id=null [0,0,1080,2400]
+            View id=null [0,0,1080,2400]
+              View id=null [0,0,1080,2400]
+                View id=null [0,0,1080,2400]
+                  View id=null [0,0,1080,2400]
+                    View id=MainLanding [0,0,1080,2400]
+                      View id=null [0,0,1080,2246]
+                        View id=PostDetail [0,0,1080,2246]
+                          View id=null [0,0,1080,2246] scroll
+                            View id=null [0,229,88,361]
+                            View id=null [22,311,719,443] click
+                            View id=null [741,311,959,443] click
+                              TextView id=null [774,354,959,400] text="Subscribe"
+                              Button id=null [741,343,992,411]
+                            Button id=null [959,311,1080,443] click desc="Post options"
+                            View id=null [22,465,1047,1394]
+                            TextView id=null [22,1427,622,1476] text="7:29 AM • 06 Dec 26 • 391 Views"
+                            View id=null [0,1479,218,1611] click
+                              View id=null [22,1526,88,1592] desc="Reply"
+                              View id=null [52,1494,184,1611]
+                                TextView id=null [99,1538,136,1581] text="16"
+                            View id=null [218,1479,453,1611] click
+                              View id=null [257,1526,323,1592] desc="Repost"
+                              View id=null [279,1494,411,1626]
+                                TextView id=null [334,1538,355,1581] text="2"
+                            View id=null [453,1479,688,1611] click
+                              View id=null [459,1493,591,1625]
+                                View id=null [492,1526,558,1592] desc="Like"
+                              View id=null [525,1494,657,1626]
+                                TextView id=null [569,1538,613,1581] text="20"
+                            View id=null [688,1479,925,1611] click
+                              View id=null [727,1526,793,1592] desc="Bookmark"
+                            View id=null [946,1479,1078,1611] click
+                              View id=null [979,1526,1045,1592] desc="Share"
+                            View id=null [33,1639,269,1771] click
+                              TextView id=null [33,1680,208,1729] text="Relevant"
+                            View id=null [743,1639,1047,1771] click
+                              TextView id=null [743,1680,986,1729] text="View quotes"
+                            View id=null [0,1773,1080,2064] click
+                              ImageView id=null [22,1806,154,1938] click desc="Tyler"
+                              View id=timeline_post [176,1806,876,1855]
+                                TextView id=null [176,1806,276,1855] text="Tyler"
+                                View id=null [285,1810,326,1851] desc="Verified"
+                                TextView id=null [335,1806,623,1855] text="@tylerarentsen"
+                                TextView id=null [632,1806,738,1855] text="· 39m"
+                              View id=null [879,1765,959,1862] click
+                                View id=null [920,1806,959,1856] desc="Explain this post with Grok"
+                                Button id=null [898,1806,992,1856]
+                              Button id=null [959,1765,1080,1897] click desc="Post options"
+                              TextView id=null [176,1862,1047,1911] text="I grew up on JavaScript🤷🏽‍♂️I’m biased"
+                              View id=null [137,1946,326,2064] click
+                                View id=null [176,1990,220,2034] desc="Reply"
+                              View id=null [326,1946,515,2064] click
+                                View id=null [365,1990,409,2034] desc="Repost"
+                              View id=null [515,1946,699,2064] click
+                                View id=null [510,1946,642,2064]
+                                  View id=null [554,1990,598,2034] desc="Like"
+                                View id=null [554,1947,686,2064]
+                                  TextView id=null [609,1991,630,2034] text="2"
+                              View id=null [699,1946,831,2064] click
+                                View id=null [743,1990,787,2034] desc="Reply feedback"
+                              View id=null [866,1946,957,2064] click
+                                View id=null [910,1990,954,2034] desc="Bookmark"
+                              View id=null [957,1946,1080,2056] click
+                                View id=null [1001,1990,1045,2034] desc="Share"
+                            View id=null [0,2064,1080,2246] click
+                              ImageView id=null [22,2223,154,2229] click desc="James Malsawm"
+                              View id=null [879,2056,959,2069] click
+                                Button id=null [898,2097,992,2147]
+                              Button id=null [959,2056,1080,2188] click desc="Post options"
+                              View id=null [137,2237,326,2246] click
+                              View id=null [326,2237,515,2246] click
+                              View id=null [515,2237,699,2246] click
+                                View id=null [510,2237,642,2246]
+                                View id=null [551,2238,683,2246]
+                              View id=null [699,2237,831,2246] click
+                              View id=null [866,2237,957,2246] click
+                              View id=null [957,2237,1080,2246] click
+                          View id=null [0,0,1080,117]
+                          View id=null [0,0,1080,278]
+                            View id=null [0,0,1080,278]
+                              View id=null [44,0,1036,278]
+                                View id=null [22,124,154,256] click
+                                  View id=null [55,157,121,223] desc="Back"
+                                  Button id=null [33,135,143,245]
+                                TextView id=null [165,162,882,218] text="Post"
+                                View id=null [926,124,1058,256] click
+                                  View id=null [959,157,1025,223] desc="Explain this post with Grok"
+                                  Button id=null [937,135,1047,245]
+                          View id=null [22,2069,1058,2223]
+                            View id=null [22,2069,1058,2223] click
+                              View id=inline-reply-avatar [22,2080,154,2212] click
+                              EditText id=post-detail-reply-text-field [154,2081,640,2213] click edit text=""
+                                TextView id=null [154,2122,434,2171] text="Post your reply"
+                                View id=null [154,2122,454,2171]
+                              View id=null [904,2080,1036,2212] click
+                                View id=null [937,2113,1003,2179] desc="Open full composer"
+                                Button id=null [915,2091,1025,2201]
+                              View id=null [640,2080,772,2212] click
+                                View id=null [673,2113,739,2179] desc="Photos"
+                                Button id=null [651,2091,761,2201]
+                              View id=null [772,2080,904,2212] click
+                                View id=null [805,2113,871,2179] desc="GIF"
+                                Button id=null [783,2091,893,2201]
+                      View id=null [0,2245,1080,2400]
+                        View id=null [0,2246,1080,2400]
+                          View id=null [0,2246,1080,2400]
+                            View id=null [0,2246,199,2400]
+                              View id=null [22,2257,176,2389]
+                              View id=null [66,2290,132,2356] desc="Home"
+                              View id=null [61,2230,193,2362]
+                              View id=null [22,2257,176,2389]
+                              View id=null [0,2246,199,2400]
+                            View id=null [221,2246,420,2400] click
+                              View id=null [254,2257,386,2389]
+                              View id=null [287,2290,353,2356] desc="Explore"
+                              View id=null [243,2257,397,2389]
+                              View id=null [221,2246,420,2400]
+                            View id=null [442,2246,640,2400] click
+                              View id=null [475,2257,607,2389]
+                              View id=null [508,2290,574,2356] desc="Grok"
+                              View id=null [464,2257,618,2389]
+                              View id=null [442,2246,640,2400]
+                            View id=null [662,2246,860,2400] click
+                              View id=null [695,2257,827,2389]
+                              View id=null [728,2290,794,2356] desc="Notifications tab"
+                              View id=null [684,2257,838,2389]
+                              View id=null [662,2246,860,2400]
+                            View id=null [882,2246,1080,2400] click
+                              View id=null [915,2257,1047,2389]
+                              View id=null [948,2290,1014,2356] desc="Messages"
+                              View id=null [937,2235,1069,2367]
+                                TextView id=null [995,2285,1011,2318] text="3"
+                              View id=null [904,2257,1058,2389]
+                              View id=null [882,2246,1080,2400]
+                  View id=null [0,0,1080,2400]
+                  View id=null [474,64,606,196]

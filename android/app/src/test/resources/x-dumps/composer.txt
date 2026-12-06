@@ -1,0 +1,70 @@
+package=com.twitter.android
+FrameLayout id=null [0,0,1080,2400]
+  LinearLayout id=null [0,0,1080,2400]
+    FrameLayout id=null [0,0,1080,2400]
+      LinearLayout id=action_bar_root [0,0,1080,2400]
+        FrameLayout id=content [0,0,1080,2400]
+          ComposeView id=null [0,0,1080,2400]
+            View id=null [0,0,1080,2400]
+              View id=null [0,0,1080,2400]
+                View id=null [0,0,1080,2400]
+                  View id=null [0,0,1080,2400]
+                    View id=ComposerRoot [0,0,1080,2400]
+                      View id=null [0,0,1080,2400]
+                        View id=null [0,0,1080,2400]
+                          View id=null [0,278,1080,1567] scroll
+                            ImageView id=null [22,278,132,388] desc="Jack⚡"
+                            TextView id=null [154,278,293,328] text="Jack⚡"
+                            ImageView id=null [302,282,343,323] desc="Verified"
+                            TextView id=null [352,278,639,327] text="@Jackoffical09"
+                            TextView id=null [648,278,755,327] text="· 49m"
+                            TextView id=null [154,334,816,603] text="Python vs Golang vs JavaScript
+
+You can master only one programming language. Which one are you choosing?"
+                            View id=null [838,334,1058,554]
+                              ImageView id=null [838,334,1058,554] desc="Image"
+                            TextView id=null [154,638,1080,739] click text="Replying to ﻿@Jackoffical09﻿"
+                            View id=null [0,739,1080,926] click
+                              ImageView id=null [11,728,143,860] click desc="@you, Switch accounts"
+                              EditText id=null [154,729,1058,861] click edit text=""
+                                TextView id=null [154,765,488,824] text="Post your reply"
+                                View id=null [154,765,514,824]
+                          View id=null [0,0,1080,278]
+                            View id=null [0,102,1080,278]
+                              View id=null [11,124,143,256] click
+                                View id=null [44,157,110,223] desc="Close"
+                                Button id=null [22,135,132,245]
+                              View id=null [88,124,220,256]
+                              View id=null [846,124,1047,256] click
+                                View id=null [846,140,1047,239] desc="Reply"
+                                TextView id=null [890,165,1003,214] text="Reply"
+                                Button id=null [846,140,1047,239]
+                          View id=null [0,1567,1080,1699]
+                            HorizontalScrollView id=null [0,1567,975,1699] scroll
+                              View id=null [0,1567,132,1699] click
+                                View id=null [33,1600,99,1666] desc="Photos"
+                                Button id=null [11,1578,121,1688]
+                              View id=null [132,1567,264,1699] click
+                                View id=null [165,1600,231,1666] desc="Camera"
+                                Button id=null [143,1578,253,1688]
+                              View id=null [264,1567,396,1699] click
+                                View id=null [297,1600,363,1666] desc="Enhance post"
+                                Button id=null [275,1578,385,1688]
+                              View id=null [396,1567,528,1699] click
+                                View id=null [429,1600,495,1666] desc="GIF"
+                                Button id=null [407,1578,517,1688]
+                              View id=null [528,1567,660,1699] click
+                                View id=null [561,1600,627,1666] desc="Schedule post"
+                                Button id=null [539,1578,649,1688]
+                              View id=null [660,1567,792,1699] click
+                                View id=null [693,1600,759,1666] desc="Poll"
+                                Button id=null [671,1578,781,1688]
+                              View id=null [792,1567,924,1699] click
+                                View id=null [825,1600,891,1666] desc="Turn on Geo Tag"
+                                Button id=null [803,1578,913,1688]
+                              View id=null [924,1567,1056,1699] click
+                                View id=null [957,1600,975,1666] desc="Content disclosure"
+                                Button id=null [935,1578,975,1688]
+                            View id=null [986,1603,1047,1664]
+                  View id=null [0,0,1080,2400]
+                  View id=null [474,64,606,196]

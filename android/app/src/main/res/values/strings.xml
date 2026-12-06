@@ -1,0 +1,4 @@
+<resources>
+    <string name="service_label">X Reply Assistant</string>
+    <string name="service_description">Reads the X app screen so the assistant can draft replies. It never sends anything.</string>
+</resources>

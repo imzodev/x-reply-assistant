@@ -1,0 +1,162 @@
+package=com.twitter.android
+FrameLayout id=null [0,0,1080,2400]
+  LinearLayout id=null [0,0,1080,2400]
+    FrameLayout id=null [0,0,1080,2400]
+      LinearLayout id=action_bar_root [0,0,1080,2400]
+        FrameLayout id=content [0,0,1080,2400]
+          ComposeView id=null [0,0,1080,2400]
+            View id=null [0,0,1080,2400]
+              View id=null [0,0,1080,2400]
+                View id=null [0,0,1080,2400]
+                  View id=null [0,0,1080,2400]
+                    View id=MainLanding [0,0,1080,2400]
+                      View id=null [0,0,1080,2400]
+                        View id=scaffold_home_tabbed [0,0,1080,2400]
+                          View id=null [0,0,1080,2400] scroll
+                            View id=null [0,0,1080,2400] scroll
+                              View id=null [0,0,1080,494] click
+                                View id=null [176,-66,1047,376]
+                                  View id=null [176,-66,1047,237] click
+                                    View id=null [176,-66,1047,237] click
+                                      View id=null [176,0,1047,237] desc="Video"
+                                      v id=null [176,0,1047,237]
+                                        FrameLayout id=null [176,0,1047,237]
+                                          FrameLayout id=exo_content_frame [176,0,1047,237]
+                                            View id=null [176,0,1047,237]
+                                            FrameLayout id=exo_subtitles [176,0,1047,237]
+                                              View id=null [176,0,1047,237]
+                                      ImageView id=null [926,116,1058,248] click desc="Unmute"
+                                  View id=null [176,237,1047,376] click
+                                    TextView id=null [209,259,777,308] text="Trade Republic: Broker & Bank"
+                                    View id=null [341,278,473,376]
+                                    TextView id=null [440,319,692,368] text="322K reviews"
+                                    View id=null [812,248,1014,376] click
+                                      TextView id=null [856,291,970,337] text="Install"
+                                      Button id=null [812,269,1014,359]
+                                View id=null [137,376,322,494] click
+                                  View id=null [176,420,220,464] desc="Reply"
+                                View id=null [322,376,507,494] click
+                                  View id=null [361,420,405,464] desc="Repost"
+                                  View id=null [371,377,503,494]
+                                    TextView id=null [416,421,458,464] text="25"
+                                View id=null [507,376,692,494] click
+                                  View id=null [502,376,634,494]
+                                    View id=null [546,420,590,464] desc="Like"
+                                  View id=null [569,377,692,494]
+                                    TextView id=null [601,421,668,464] text="340"
+                                View id=null [692,376,872,494] click
+                                  View id=null [731,420,775,464] desc="Impressions"
+                                  View id=null [761,377,872,494]
+                                    TextView id=null [786,421,867,464] text="5.2M"
+                                View id=null [872,376,959,494] click
+                                  View id=null [916,420,959,464] desc="Bookmark"
+                                View id=null [959,376,1080,494] click
+                                  View id=null [1003,420,1047,464] desc="Share"
+                              View id=null [0,494,1080,1413] click
+                                ImageView id=null [22,527,154,659] click desc="Jack⚡"
+                                View id=timeline_post [176,527,876,577]
+                                  TextView id=null [176,527,315,577] text="Jack⚡"
+                                  View id=null [324,531,365,572] desc="Verified"
+                                  TextView id=null [374,527,661,576] text="@Jackoffical09"
+                                  TextView id=null [670,527,770,576] text="· 47m"
+                                View id=null [879,486,959,583] click
+                                  View id=null [920,527,959,577] desc="Explain this post with Grok"
+                                  Button id=null [898,527,992,577]
+                                Button id=null [959,486,1080,618] click desc="Post options"
+                                TextView id=null [176,583,1047,797] text="Python vs Golang vs JavaScript
+
+You can master only one programming language. Which one are you choosing?"
+                                View id=null [176,819,1047,1295]
+                                  ImageView id=null [176,819,1047,1295] click desc="Image"
+                                View id=null [137,1295,322,1413] click
+                                  View id=null [176,1339,220,1383] desc="Reply"
+                                View id=null [322,1295,507,1413] click
+                                  View id=null [361,1339,405,1383] desc="Repost"
+                                  View id=null [361,1296,493,1413]
+                                    TextView id=null [416,1340,437,1383] text="2"
+                                View id=null [507,1295,692,1413] click
+                                  View id=null [502,1295,634,1413]
+                                    View id=null [546,1339,590,1383] desc="Like"
+                                  View id=null [546,1296,678,1413]
+                                    TextView id=null [601,1340,622,1383] text="3"
+                                View id=null [692,1295,872,1413] click
+                                  View id=null [731,1339,775,1383] desc="Impressions"
+                                  View id=null [737,1296,869,1413]
+                                    TextView id=null [786,1340,820,1383] text="17"
+                                View id=null [872,1295,959,1413] click
+                                  View id=null [916,1339,959,1383] desc="Bookmark"
+                                View id=null [959,1295,1080,1405] click
+                                  View id=null [1003,1339,1047,1383] desc="Share"
+                              View id=null [0,1413,1080,2095] click
+                                ImageView id=null [22,1446,154,1578] click desc="Fatma Zaidi"
+                                View id=timeline_post [176,1446,876,1495]
+                                  TextView id=null [176,1446,408,1495] text="Fatma Zaidi"
+                                  View id=null [417,1450,458,1491] desc="Verified"
+                                  TextView id=null [467,1446,731,1495] text="@fatma_zaidi1"
+                                  TextView id=null [740,1446,808,1495] text="· 2h"
+                                View id=null [879,1405,959,1502] click
+                                  View id=null [920,1446,959,1496] desc="Explain this post with Grok"
+                                  Button id=null [898,1446,992,1496]
+                                Button id=null [959,1405,1080,1537] click desc="Post options"
+                                TextView id=null [176,1502,1047,1977] text="A simple Gemini 4 Neon trick that cuts your token usage in half:
+
+Don’t default to xhigh reasoning.
+
+On Artificial Analysis, switching Neon from xhigh to high dropped its score by just 1 point (61 → 60)—while slashing output tokens by over 55% (283M → 123M). Show more"
+                                View id=null [137,1977,322,2095] click
+                                  View id=null [176,2021,220,2065] desc="Reply"
+                                  View id=null [182,1978,314,2095]
+                                    TextView id=null [231,2022,265,2065] text="17"
+                                View id=null [322,1977,507,2095] click
+                                  View id=null [361,2021,405,2065] desc="Repost"
+                                  View id=null [358,1978,490,2095]
+                                    TextView id=null [416,2022,432,2065] text="1"
+                                View id=null [507,1977,692,2095] click
+                                  View id=null [502,1977,634,2095]
+                                    View id=null [546,2021,590,2065] desc="Like"
+                                  View id=null [554,1978,686,2095]
+                                    TextView id=null [601,2022,638,2065] text="19"
+                                View id=null [692,1977,872,2095] click
+                                  View id=null [731,2021,775,2065] desc="Impressions"
+                                  View id=null [753,1978,872,2095]
+                                    TextView id=null [786,2022,852,2065] text="448"
+                                View id=null [872,1977,959,2095] click
+                                  View id=null [916,2021,959,2065] desc="Bookmark"
+                                View id=null [959,1977,1080,2095] click
+                                  View id=null [1003,2021,1047,2065] desc="Share"
+                              View id=null [0,2095,1080,2400] click
+                                ImageView id=null [22,2128,154,2260] click desc="ayoub__dev"
+                                View id=timeline_post [176,2128,876,2177]
+                                  TextView id=null [176,2128,402,2177] text="ayoub__dev"
+                                  View id=null [411,2132,452,2173] desc="Verified"
+                                  TextView id=null [461,2128,768,2177] text="@ayoub_el77927"
+                                  TextView id=null [777,2128,845,2177] text="· 2h"
+                                View id=null [879,2095,959,2184] click
+                                  View id=null [920,2128,959,2178] desc="Explain this post with Grok"
+                                  Button id=null [898,2128,992,2178]
+                                Button id=null [959,2095,1080,2219] click desc="Post options"
+                                TextView id=null [176,2184,1047,2400] text="Can I ask a DUMB tech question?
+
+Apple keeps making powerful chips: M1, M2, M3, M4 and M5.
+
+Yet Windows still dominates PC gaming.
+
+If Macs are this powerful, what's actually holding them back? Show more"
+                            View id=null [389,109,691,241]
+                              View id=ntp [389,109,691,241] click
+                                View id=null [389,124,691,226] desc="New posts"
+                                View id=facepile [467,134,647,216] desc="Profile images for Ion, Nick, James Malsawm"
+                                  View id=null [540,109,672,241]
+                                    View id=null [540,109,672,241]
+                                  View id=null [491,109,623,241]
+                                    View id=null [491,109,623,241]
+                                  View id=null [442,109,574,241]
+                                    View id=null [442,109,574,241]
+                          View id=null [0,0,1080,117]
+                          View id=null [882,2202,1036,2356]
+                            View id=null [882,2202,1036,2356]
+                              View id=null [882,2202,1036,2356] click
+                                View id=null [926,2246,992,2312] desc="Post"
+                                Button id=null [882,2202,1036,2356]
+                  View id=null [0,0,1080,2400]
+                  View id=null [474,64,606,196]
