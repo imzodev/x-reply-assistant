@@ -14,6 +14,11 @@ import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
 import android.view.MotionEvent
+import android.view.View
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import com.xreply.assistant.engine.TONES
+import com.xreply.assistant.engine.toneById
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
@@ -65,6 +70,7 @@ class XAccessibilityService : AccessibilityService() {
     private val visibilityCheck = object : Runnable {
         override fun run() {
             val inX = rootInActiveWindow?.packageName == X_PACKAGE
+            if (!inX) dismissTonePicker()
             button?.visibility = if (inX) android.view.View.VISIBLE else android.view.View.GONE
             chips?.visibility = if (inX) android.view.View.VISIBLE else android.view.View.GONE
             main.postDelayed(this, 1_000)
@@ -84,6 +90,7 @@ class XAccessibilityService : AccessibilityService() {
 
     override fun onDestroy() {
         main.removeCallbacksAndMessages(null)
+        dismissTonePicker()
         runCatching { unregisterReceiver(dumpReceiver) }
         button?.let { runCatching { getSystemService(WindowManager::class.java).removeView(it) } }
         button = null
@@ -241,21 +248,24 @@ class XAccessibilityService : AccessibilityService() {
         val wm = getSystemService(WindowManager::class.java)
 
         // Drag to move; a tap with little movement drafts a reply.
-        var startX = 0f; var startY = 0f; var originX = 0; var originY = 0; var moved = false
+        var startX = 0f; var startY = 0f; var originX = 0; var originY = 0; var moved = false; var longPressed = false
+        // Holding the button opens the tone picker.
+        val longPress = Runnable { if (!moved) { longPressed = true; showTonePicker(params) } }
         view.setOnTouchListener { v, e ->
             when (e.action) {
                 MotionEvent.ACTION_DOWN -> {
-                    startX = e.rawX; startY = e.rawY; originX = params.x; originY = params.y; moved = false
+                    startX = e.rawX; startY = e.rawY; originX = params.x; originY = params.y; moved = false; longPressed = false
+                    main.postDelayed(longPress, 450)
                 }
                 MotionEvent.ACTION_MOVE -> {
                     val dx = e.rawX - startX; val dy = e.rawY - startY
-                    if (kotlin.math.abs(dx) > 12 || kotlin.math.abs(dy) > 12) moved = true
+                    if (kotlin.math.abs(dx) > 12 || kotlin.math.abs(dy) > 12) { moved = true; main.removeCallbacks(longPress) }
                     if (moved) {
                         params.x = originX + dx.toInt(); params.y = originY + dy.toInt()
                         wm.updateViewLayout(v, params)
                     }
                 }
-                MotionEvent.ACTION_UP -> if (!moved) draftReply()
+                MotionEvent.ACTION_UP -> { main.removeCallbacks(longPress); if (!moved && !longPressed) draftReply() }
             }
             true
         }
@@ -267,9 +277,75 @@ class XAccessibilityService : AccessibilityService() {
         main.post { Toast.makeText(applicationContext, message, Toast.LENGTH_SHORT).show() }
     }
 
+    /* ---------- tone picker ---------- */
+
+    private var tonePicker: View? = null
+
+    private fun dismissTonePicker() {
+        tonePicker?.let { runCatching { getSystemService(WindowManager::class.java).removeView(it) } }
+        tonePicker = null
+    }
+
+    /** A list of tones beside the button. Picking one drafts a reply in that tone, once. */
+    private fun showTonePicker(anchor: WindowManager.LayoutParams) {
+        dismissTonePicker()
+        val density = resources.displayMetrics.density
+        val settings = store.load()
+        val tones = TONES.filter { it.id != "custom" || settings.customTone.isNotBlank() }
+        val defaultLabel = toneById(settings.tone)?.label ?: "General"
+
+        val list = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((8 * density).toInt(), (8 * density).toInt(), (8 * density).toInt(), (8 * density).toInt())
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor("#F2222222"))
+                cornerRadius = 16 * density
+            }
+        }
+        fun row(label: String, tone: String?) = TextView(this).apply {
+            text = label
+            textSize = 16f
+            setTextColor(Color.WHITE)
+            setPadding((16 * density).toInt(), (11 * density).toInt(), (16 * density).toInt(), (11 * density).toInt())
+            setOnClickListener {
+                dismissTonePicker()
+                draftReply(tone)
+            }
+            list.addView(this)
+        }
+        row("Default ($defaultLabel)", null)
+        tones.forEach { row(it.label, it.id) }
+
+        val scroll = ScrollView(this).apply {
+            addView(list)
+            // Tapping outside the list closes it.
+            setOnTouchListener { _, e -> if (e.action == MotionEvent.ACTION_OUTSIDE) dismissTonePicker(); false }
+        }
+        val screen = resources.displayMetrics
+        val width = (200 * density).toInt()
+        val maxHeight = (screen.heightPixels * 0.7).toInt()
+        val params = WindowManager.LayoutParams(
+            width, WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = (anchor.x - width - (8 * density).toInt()).coerceAtLeast(0)
+            y = (screen.heightPixels * 0.15).toInt()
+        }
+        scroll.measure(
+            View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(maxHeight, View.MeasureSpec.AT_MOST),
+        )
+        params.height = minOf(scroll.measuredHeight, maxHeight)
+        getSystemService(WindowManager::class.java).addView(scroll, params)
+        tonePicker = scroll
+    }
+
     /* ---------- drafting ---------- */
 
-    private fun draftReply() {
+    private fun draftReply(tone: String? = null) {
         if (busy) return
         val root = rootInActiveWindow
         if (root == null || root.packageName != X_PACKAGE) return toast("Open the X app first.")
@@ -291,7 +367,7 @@ class XAccessibilityService : AccessibilityService() {
             val outcome = runCatching {
                 val settings = store.load()
                 val (api, _) = buildApi(settings)
-                generateReply(api, target.post, settings, examples = ExampleRepository.examples.value)
+                generateReply(api, target.post, settings, tone, ExampleRepository.examples.value)
             }
             main.post {
                 outcome
