@@ -1,6 +1,6 @@
 # X Reply Assistant
 
-A Manifest V3 Chrome extension that adds a ✨ button to posts on X and LinkedIn. It generates a reply (or LinkedIn comment) draft with an OpenAI-compatible chat API and places it in the site's reply or comment box. It never submits the reply.
+A Manifest V3 Chrome extension that adds a ✨ button to posts on X and LinkedIn. It generates a reply (or LinkedIn comment) draft with an OpenAI-compatible chat API and places it in the site's reply or comment box. It never submits the reply. An Android app for the X app is described under [Android app](#android-app).
 
 LinkedIn drafts use their own prompt (specific, no empty praise, answers the post's closing question, includes the keyword on "comment KEYWORD" posts) and their own max length setting.
 
@@ -84,6 +84,37 @@ Most posts only make sense with their images, so the extension reads up to four 
 - **DeepSeek / MiniMax**: the chat models are text-only, so each image is first described by MiniMax's image understanding endpoint (`/v1/coding_plan/vlm`, included in the MiniMax Coding/Token Plan) and the descriptions are added to the prompt. This needs a MiniMax API key saved in the settings, even when DeepSeek is the selected provider.
 
 If image analysis fails, the draft is still generated from the post text and image alt text.
+
+## Android app
+
+`android/` holds a separate Kotlin app that does the same job on top of the X Android app, since Chrome on Android can't run extensions. It uses an Accessibility Service, so it is for sideloading, not the Play Store.
+
+- A floating ✨ button drafts a reply to the post in the middle of the screen and types it into X's reply box. It never taps X's Reply button.
+- A score chip appears next to every post (green at 60+, amber at 40+, grey below), using the same scoring as the extension. The button shows the score of the middle post.
+- The **Targets** tab lists posts scored 50+ that you scrolled past. Draft a reply there, copy it, and mark it done or dismiss it.
+- **Voice**: when you edit a draft and send it, the post and your version are saved as a training example. The model then keeps style notes from how you change its drafts. You can edit both in the **Voice** tab.
+- The **Settings** tab sets the provider (OpenAI, DeepSeek, MiniMax), the model, reasoning effort where the model supports it, tone, persona and length.
+
+Not ported yet: the watchlist, author memory, insights, the reply log, LinkedIn, and image analysis.
+
+### Build and install
+
+Requires Android Studio (it bundles JDK 17 and the SDK; the project compiles against API 37). Open `android/` in Android Studio, or from `android/`:
+
+```text
+JAVA_HOME=<Android Studio>/jbr ./gradlew :app:testDebugUnitTest :app:assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+Then open the app, choose a provider, enter its API key, and tap **Test connection**. Turn on **X Reply Assistant** in Settings > Accessibility (on Android 13+ you may first need **Allow restricted settings** in the app's info page). Reinstalling the app switches the service off, so turn it on again.
+
+On Xiaomi/MIUI, set the app's battery saver to **No restrictions**, turn on Autostart, and don't swipe it away from recents, or the system will kill the service.
+
+### Maintenance
+
+X's app draws its timeline with Jetpack Compose, so posts are recognised by structure, not by view ids. All selectors live in `android/app/src/main/java/com/xreply/assistant/screen/XPostParser.kt`. If chips or drafting stop working after an X update, dump the screen with `adb shell am broadcast -a com.xreply.assistant.DUMP`, pull `files/dump.txt` with `adb shell run-as com.xreply.assistant cat files/dump.txt`, and compare it with the fixtures in `android/app/src/test/resources/x-dumps/`. The parser tests run against those fixtures.
+
+The X app doesn't expose post IDs or text for the focused post on a post's detail page, so you can reply to posts in the feed and to replies in the list, but not to the focused post itself.
 
 ## Limitations
 
